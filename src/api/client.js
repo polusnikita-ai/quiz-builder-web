@@ -1,7 +1,7 @@
 import { normalizeServerUrl } from "../utils/storage.js";
 
 export class QuizApiClient {
-  constructor(baseUrl, fetchImpl = globalThis.fetch) {
+  constructor(baseUrl, fetchImpl = null) {
     this.baseUrl = normalizeServerUrl(baseUrl);
     this.fetchImpl = fetchImpl;
   }
@@ -16,15 +16,16 @@ export class QuizApiClient {
       ...(options.headers ?? {}),
     };
 
+    const doFetch = this.fetchImpl ?? ((...args) => globalThis.fetch(...args));
     let response;
     try {
-      response = await this.fetchImpl(url, { ...options, headers });
+      response = await doFetch(url, { ...options, headers });
     } catch {
       throw new Error(
         `Не удалось подключиться к серверу ${this.baseUrl}. Проверьте, что контейнер запущен.`
       );
     }
-
+    
     if (response.status === 204) {
       return null;
     }
